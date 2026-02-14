@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Be My Valentine?</title>
+
+<style>
+body {
+    margin:0;
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    background:#ffc2d1;
+    font-family:Arial, Helvetica, sans-serif;
+    overflow:hidden;
+    text-align:center;
+    position:relative;
+}
+
+h1 {
+    color:#c9184a;
+    margin:0;
+    padding:20px;
+    font-size:6vw; 
+    line-height:1.2;
+}
+
+.btn {
+    padding:18px 32px;
+    font-size:20px;
+    border:none;
+    border-radius:14px;
+    color:white;
+    position:absolute;
+    touch-action:none;
+}
+
+#yesBtn { background:#2ecc71; }
+#noBtn  { background:#e63946; }
+
+#message {
+    position:absolute;
+    bottom:80px;
+    font-size:24px;
+    color:#7209b7;
+    padding:0 20px;
+}
+
+/* Glowing clickable trademark */
+#trademark {
+    position:fixed;
+    bottom:15px;
+    right:20px;
+    font-size:15px;
+    font-weight:bold;
+    letter-spacing:1.5px;
+    color:#ffffff;
+    text-shadow:
+        0 0 5px #ff4da6,
+        0 0 10px #ff4da6,
+        0 0 20px #ff1a8c,
+        0 0 40px #ff1a8c;
+    animation: glowPulse 2s infinite alternate;
+    text-decoration:none;
+    cursor:pointer;
+}
+
+@keyframes glowPulse {
+    from {
+        text-shadow:
+            0 0 5px #ff4da6,
+            0 0 10px #ff4da6,
+            0 0 20px #ff1a8c,
+            0 0 40px #ff1a8c;
+    }
+    to {
+        text-shadow:
+            0 0 10px #ff80bf,
+            0 0 20px #ff4da6,
+            0 0 30px #ff1a8c,
+            0 0 60px #ff1a8c;
+    }
+}
+
+/* Falling flower petals */
+.flower {
+    position:fixed;
+    top:-50px;
+    font-size:20px;
+    color:#ff4da6;
+    pointer-events:none;
+    animation-name:fall;
+    animation-timing-function: linear;
+}
+
+@keyframes fall {
+    0% { transform: translateY(0) rotate(0deg); opacity:1; }
+    100% { transform: translateY(100vh) rotate(360deg); opacity:0; }
+}
+
+/* Small screen adjustment */
+@media (max-width: 400px) {
+    .btn {
+        padding:12px 24px;
+        font-size:16px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<h1>Will You Be My Valentine? ❤️</h1>
+
+<button id="yesBtn" class="btn">YES 💖</button>
+<button id="noBtn" class="btn">NO 😢</button>
+
+<div id="message"></div>
+<a href="https://my-portfolio-sr2e.onrender.com" target="_blank" id="trademark">&trade; daiyankatali</a>
+
+<!-- Audio -->
+<audio id="loveSong" src="https://www.bensound.com/bensound-music/bensound-romantic.mp3"></audio>
+
+<script>
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+const message = document.getElementById("message");
+const song = document.getElementById("loveSong");
+
+/* Position buttons dynamically below header */
+function positionButtons() {
+    const w = window.innerWidth;
+    const header = document.querySelector("h1");
+    const headerBottom = header.getBoundingClientRect().bottom;
+
+    yesBtn.style.left = (w/2 - 140) + "px";
+    yesBtn.style.top  = (headerBottom + 40) + "px";
+
+    noBtn.style.left = (w/2 + 40) + "px";
+    noBtn.style.top  = (headerBottom + 40) + "px";
+}
+positionButtons();
+window.onresize = positionButtons;
+
+/* Move NO button away */
+function moveNoButton(){
+    const btnWidth = noBtn.offsetWidth;
+    const btnHeight = noBtn.offsetHeight;
+
+    let newX = Math.random() * (window.innerWidth - btnWidth);
+    let newY = Math.random() * (window.innerHeight - btnHeight);
+
+    noBtn.style.left = newX + "px";
+    noBtn.style.top = newY + "px";
+}
+
+/* Detect finger close to NO button */
+document.addEventListener("touchstart", function(e){
+    const touch = e.touches[0];
+    const rect = noBtn.getBoundingClientRect();
+    const distance = Math.hypot(
+        touch.clientX - (rect.left + rect.width/2),
+        touch.clientY - (rect.top + rect.height/2)
+    );
+    if(distance < 120){ moveNoButton(); }
+});
+
+/* Extra NO protection */
+noBtn.addEventListener("touchstart", function(e){
+    e.preventDefault();
+    moveNoButton();
+});
+
+/* YES button logic: play song + flowers */
+yesBtn.addEventListener("click", function(){
+    message.innerHTML = "YAY!!! 💕 I knew you loved me 😄❤️";
+
+    // Play song
+    song.play();
+
+    // Create falling flowers
+    for(let i=0; i<30; i++){
+        createFlower();
+    }
+});
+
+function createFlower(){
+    const flower = document.createElement("div");
+    flower.classList.add("flower");
+    flower.style.left = Math.random() * window.innerWidth + "px";
+    flower.style.fontSize = (12 + Math.random()*20) + "px";
+    flower.style.animationDuration = (4 + Math.random()*4) + "s";
+    flower.innerHTML = "🌸";  // Flower emoji
+    document.body.appendChild(flower);
+
+    // Remove after animation ends
+    setTimeout(() => {
+        flower.remove();
+    }, 8000);
+}
+</script>
+
+</body>
+</html>
